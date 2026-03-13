@@ -1,0 +1,279 @@
+basePath: /api
+definitions:
+  api.ReqSub:
+    properties:
+      end_date:
+        example: 07-2025
+        type: string
+      price:
+        example: 299
+        type: integer
+      service_name:
+        example: Netflix
+        type: string
+      start_date:
+        example: 07-2025
+        type: string
+      user_id:
+        example: f353ca91-4fc5-49f2-9b9e-304f83d11914
+        type: string
+    type: object
+  api.ReqTotalList:
+    properties:
+      end_date:
+        example: 01-2025
+        type: string
+      service_name:
+        example: Netflix
+        type: string
+      start_date:
+        example: 01-2025
+        type: string
+      user_id:
+        example: f353ca91-4fc5-49f2-9b9e-304f83d11914
+        type: string
+    type: object
+  api.ReqUpPrice:
+    properties:
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        type: string
+      price:
+        description: Новая цена
+        example: 299
+        type: integer
+    type: object
+  api.RespSub:
+    properties:
+      end_date:
+        example: 01-2025
+        type: string
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        type: string
+      price:
+        example: 299
+        type: integer
+      service_name:
+        example: Netflix
+        type: string
+      start_date:
+        example: 01-2025
+        type: string
+      user_id:
+        example: f353ca91-4fc5-49f2-9b9e-304f83d11914
+        type: string
+    type: object
+  api.TotalPriceResp:
+    properties:
+      end_date:
+        example: 01-2025
+        type: string
+      service_name:
+        example: Netflix
+        type: string
+      start_date:
+        example: 01-2025
+        type: string
+      total_price:
+        example: 799
+        type: integer
+      user_id:
+        example: f353ca91-4fc5-49f2-9b9e-304f83d11914
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: API для управления подписками пользователей.
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Subscription API
+  version: "1.0"
+paths:
+  /subscriptions:
+    delete:
+      consumes:
+      - application/json
+      description: Удаляет подписки по заданному индентификатору записи
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Подписка успешно удалена
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Идентификатор не указан
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Подписка не найдена
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Удаляет запись о подписки
+      tags:
+      - subscriptions
+    get:
+      description: Возвращает список всех подписок пользователя по его ID
+      parameters:
+      - description: ID пользователя (UUID)
+        in: query
+        name: user_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Список подписок
+          schema:
+            items:
+              $ref: '#/definitions/api.RespSub'
+            type: array
+        "400":
+          description: Не указан ID пользователя
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Получить все подписки пользователя
+      tags:
+      - subscriptions
+    post:
+      consumes:
+      - application/json
+      description: Добавляет новую подписку для пользователя. Даты должны быть в формате
+        MM-YYYY.
+      parameters:
+      - description: Данные для создания подписки
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/api.ReqSub'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Возвращает ID созданной подписки
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Ошибка валидации или некорректный JSON
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Создать подписку
+      tags:
+      - subscriptions
+    put:
+      consumes:
+      - application/json
+      description: Изменяет стоимость подписки по указанному ID
+      parameters:
+      - description: Данные для обновления цены (ID и новая цена)
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/api.ReqUpPrice'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Цена успешно обновлена
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Неверный запрос (пустой ID, цена <= 0 или неверный JSON)
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Подписка с указанным ID не найдена
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Обновить цену подписки
+      tags:
+      - subscriptions
+  /total:
+    post:
+      consumes:
+      - application/json
+      description: Считает сумму цен всех подписок пользователя по заданному сервису
+        и периоду
+      parameters:
+      - description: Параметры для расчета (service_name, user_id, start_date, end_date
+          опционально)
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/api.ReqTotalList'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Успешный расчет стоимости
+          schema:
+            $ref: '#/definitions/api.TotalPriceResp'
+        "400":
+          description: Ошибка валидации или неверный формат
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Рассчитать общую стоимость подписок
+      tags:
+      - subscriptions
+swagger: "2.0"
